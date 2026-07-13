@@ -1,0 +1,15 @@
+[Unit]
+Description=QQ Group Chat Bot (NoneBot2)
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/qq_bot/bot
+Environment=ENVIRONMENT=prod
+ExecStart=/home/ubuntu/qq_bot/bot/.venv/bin/python bot.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

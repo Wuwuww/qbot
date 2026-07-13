@@ -1,0 +1,29 @@
+# 本地密钥与运行时数据
+bot/config.local.yaml
+bot/.env.prod
+.onebot_token
+
+# Python
+bot/.venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# 数据
+bot/data/messages.db
+bot/data/backups/
+
+# NapCat 运行时配置（含 token、QQ 账号信息）
+napcat/qq_data/
+napcat/config/onebot11_*.json
+!napcat/config/onebot11_template.json
+napcat/config/napcat_*.json
+napcat/config/napcat_protocol_*.json
+napcat/config/webui.json
+
+# 编辑器 / 系统
+.DS_Store
+*.swp
+*.swo
