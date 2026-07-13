@@ -1,0 +1,16 @@
+{
+  "network": {
+    "wsClients": [
+      {
+        "name": "NoneBot2",
+        "enable": true,
+        "url": "ws://127.0.0.1:8080/onebot/v11/ws",
+        "messagePostFormat": "array",
+        "reportSelfMessage": false,
+        "token": "your_secure_token_here",
+        "heartInterval": 30000,
+        "reconnectInterval": 30000
+      }
+    ]
+  }
+}

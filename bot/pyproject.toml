@@ -1,0 +1,27 @@
+[project]
+name = "qq-group-bot"
+version = "1.0.0"
+description = "QQ群聊机器人：每日消息整理、关注用户追踪、@问答"
+requires-python = ">=3.10"
+dependencies = [
+    "nonebot2[fastapi]>=2.4.0",
+    "nonebot-adapter-onebot>=2.4.0",
+    "httpx>=0.27.0",
+    "apscheduler>=3.10.0",
+    "python-dotenv>=1.0.0",
+    "websockets>=12.0",
+    "pyyaml>=6.0",
+]
+
+[tool.nonebot]
+plugins = ["qq_bot.plugins.message_logger", "qq_bot.plugins.daily_summary", "qq_bot.plugins.qa_handler"]
+
+[tool.nonebot.adapters]
+"@local" = "nonebot_adapter_onebot"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

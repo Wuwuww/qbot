@@ -1,0 +1,32 @@
+# 复制为 config.local.yaml 并填入真实配置：
+#   cp config.example.yaml config.local.yaml
+
+onebot:
+  access_token: "your_secure_token_here"
+
+bot:
+  superusers:
+    - 123456789
+  nickname:
+    - "小助手"
+    - "bot"
+
+groups:
+  target_groups:
+    - 987654321
+  watch_users: []
+
+schedule:
+  summary_hour: 23
+  summary_minute: 30
+
+llm:
+  api_base: "https://api.openai.com/v1"
+  api_key: "sk-your-api-key"
+  model: "gpt-4o-mini"
+
+# DeepSeek / 腾讯 MaaS 示例:
+# llm:
+#   api_base: "https://tokenhub-intl.tencentmaas.com/v1"
+#   api_key: "sk-xxx"
+#   model: "deepseek-v4-flash-202605"
