@@ -16,10 +16,7 @@ EXAMPLE_CONFIG = BOT_ROOT / "config.example.yaml"
 
 def _load_yaml() -> dict[str, Any]:
     if not LOCAL_CONFIG.exists():
-        raise FileNotFoundError(
-            f"未找到本地配置文件: {LOCAL_CONFIG}\n"
-            f"请先执行: cp {EXAMPLE_CONFIG.name} {LOCAL_CONFIG.name} 并填入配置"
-        )
+        return {}
     with LOCAL_CONFIG.open(encoding="utf-8") as f:
         return yaml.safe_load(f) or {}
 
