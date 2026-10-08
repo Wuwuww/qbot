@@ -15,57 +15,10 @@ from qq_bot.config import (
     SUMMARY_HOUR,
     SUMMARY_MINUTE,
     TARGET_GROUPS,
-    WATCH_USERS,
 )
-from qq_bot.llm import DAILY_SUMMARY_SYSTEM, LLMError, chat_completion
-from qq_bot.storage import (
-    count_messages_by_date,
-    get_all_messages_by_date,
-    get_messages_by_date,
-)
-
-
-def _format_messages_for_llm(messages, title: str) -> str:
-    if not messages:
-        return f"## {title}\n（无消息）\n"
-    lines = [f"## {title}\n"]
-    for msg in messages:
-        time_str = msg.created_at.strftime("%H:%M")
-        lines.append(f"[{time_str}] {msg.nickname}({msg.user_id}): {msg.content}")
-    return "\n".join(lines)
-
-
-async def generate_daily_summary(group_id: int, target_date: date) -> str:
-    all_messages = get_all_messages_by_date(group_id, target_date)
-    watch_messages = (
-        get_messages_by_date(group_id, target_date, WATCH_USERS)
-        if WATCH_USERS
-        else []
-    )
-
-    total_count = count_messages_by_date(group_id, target_date)
-    if total_count == 0:
-        return f"📅 {target_date.isoformat()} 群 {group_id} 今日无消息记录。"
-
-    user_prompt_parts = [
-        f"群号: {group_id}",
-        f"日期: {target_date.isoformat()}",
-        f"总消息数: {total_count}",
-        f"关注用户 QQ: {WATCH_USERS if WATCH_USERS else '未配置'}",
-        "",
-        _format_messages_for_llm(all_messages, "全部聊天记录"),
-    ]
-    if WATCH_USERS and watch_messages:
-        user_prompt_parts.append(
-            _format_messages_for_llm(watch_messages, "关注用户发言（重点分析）")
-        )
-
-    summary = await chat_completion(
-        DAILY_SUMMARY_SYSTEM,
-        "\n".join(user_prompt_parts),
-        max_tokens=8192,
-    )
-    return summary
+from qq_bot.llm import LLMError
+from qq_bot.summarize import hierarchical_summary
+from qq_bot.textutil import split_text
 
 
 def _save_backup(group_id: int, target_date: date, content: str) -> Path:
@@ -82,6 +35,10 @@ def _save_backup(group_id: int, target_date: date, content: str) -> Path:
     return filepath
 
 
+async def generate_daily_summary(group_id: int, target_date: date) -> str:
+    return await hierarchical_summary(group_id, target_date)
+
+
 async def run_daily_summary(bot: Bot, target_date: date | None = None):
     target = target_date or date.today()
     groups = TARGET_GROUPS or []
@@ -96,18 +53,9 @@ async def run_daily_summary(bot: Bot, target_date: date | None = None):
 
             # 发送到群里（分段发送，避免超长）
             report_header = f"📋 【{target.isoformat()} 群聊日报】\n\n"
-            full_text = report_header + summary
-            max_len = 4000
-            if len(full_text) <= max_len:
-                await bot.send_group_msg(group_id=group_id, message=full_text)
-            else:
-                chunks = [summary[i : i + max_len] for i in range(0, len(summary), max_len)]
-                await bot.send_group_msg(
-                    group_id=group_id,
-                    message=report_header + chunks[0],
-                )
-                for chunk in chunks[1:]:
-                    await bot.send_group_msg(group_id=group_id, message=chunk)
+            chunks = split_text(report_header + summary)
+            for chunk in chunks:
+                await bot.send_group_msg(group_id=group_id, message=chunk)
         except LLMError as e:
             await bot.send_group_msg(
                 group_id=group_id,
@@ -184,17 +132,8 @@ async def handle_manual_summary(
         summary = await generate_daily_summary(group_id, target)
         _save_backup(group_id, target, summary)
         report = f"📋 【{target.isoformat()} 群聊日报】\n\n{summary}"
-        max_len = 4000
-        if len(report) <= max_len:
-            await bot.send_group_msg(group_id=group_id, message=report)
-        else:
-            chunks = [summary[i : i + max_len] for i in range(0, len(summary), max_len)]
-            await bot.send_group_msg(
-                group_id=group_id,
-                message=f"📋 【{target.isoformat()} 群聊日报】\n\n{chunks[0]}",
-            )
-            for chunk in chunks[1:]:
-                await bot.send_group_msg(group_id=group_id, message=chunk)
+        for chunk in split_text(report):
+            await bot.send_group_msg(group_id=group_id, message=chunk)
     except LLMError as e:
         await summary_cmd.finish(f"⚠️ 日报生成失败: {e}")
         return
