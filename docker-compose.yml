@@ -7,7 +7,7 @@ services:
       - NAPCAT_UID=1000
       - NAPCAT_GID=1001
       - WS_ENABLE=true
-      - WS_URLS=["ws://host.docker.internal:8080/onebot/v11/ws"]
+      - WS_URLS=["ws://bot:8080/onebot/v11/ws"]
       - WS_TOKEN=${ONEBOT_TOKEN:-your_secure_token_here}
     ports:
       - "6099:6099"
@@ -16,13 +16,19 @@ services:
       - ./napcat/qq_data:/app/.config/QQ
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    depends_on:
+      - bot
 
-  # 可选：若希望 bot 也容器化，取消下方注释
-  # bot:
-  #   build: ./bot
-  #   container_name: qq-bot
-  #   restart: always
-  #   env_file: ./bot/.env.prod
-  #   volumes:
-  #     - ./bot/data:/app/data
-  #   network_mode: host
+  bot:
+    build: ./bot
+    container_name: qq-bot
+    restart: always
+    environment:
+      - ENVIRONMENT=prod
+      - HOST=0.0.0.0
+      - PORT=8080
+    volumes:
+      - ./bot/config.local.yaml:/app/config.local.yaml:ro
+      - ./bot/data:/app/data
+    ports:
+      - "8080:8080"

@@ -5,6 +5,8 @@ bot/.env.prod
 
 # Python
 bot/.venv/
+.pytest_cache/
+bot/.pytest_cache/
 .venv/
 __pycache__/
 *.pyc

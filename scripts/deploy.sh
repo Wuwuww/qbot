@@ -82,7 +82,8 @@ PY
 sudo docker restart napcat >/dev/null
 
 echo "==> [3/4] 配置 systemd 服务"
-sudo cp "$ROOT/deploy/qq-bot.service" /etc/systemd/system/
+sed -e "s|@BOT_ROOT@|$ROOT|g" -e "s|@RUN_USER@|$(id -un)|g" \
+    "$ROOT/deploy/qq-bot.service" | sudo tee /etc/systemd/system/qq-bot.service >/dev/null
 sudo systemctl daemon-reload
 sudo systemctl enable qq-bot
 sudo systemctl restart qq-bot
